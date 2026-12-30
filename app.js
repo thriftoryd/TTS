@@ -7,7 +7,7 @@ const stepLang = $('stepLang'), stepStudio = $('stepStudio'), selectedLangLabel 
 const changeLangBtn = $('changeLangBtn'), dropzone = $('dropzone'), refWavEl = $('refWav'), fileMeta = $('fileMeta');
 const consentEl = $('consentCheck'), textEl = $('text'), txtFileEl = $('txtFile'), generateBtn = $('generate');
 const statusEl = $('status'), outputPanel = $('outputPanel'), player = $('player');
-const openDownload = $('openDownload'), gate = $('gate'), saveBtn = $('save');
+const openDownload = $('openDownload'), gate = $('gate'), gateAdContainer = $('gateAdContainer'), saveBtn = $('save');
 let fileName = '';
 let gateTimer = null;
 const langBtns = document.querySelectorAll('.lang-btn');
@@ -147,10 +147,28 @@ function timestampName() {
   return `thriftoryd-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}.wav`;
 }
 
+function clearGateAd() {
+  if (gateAdContainer) gateAdContainer.innerHTML = '';
+}
+
+function mountGateAd() {
+  if (!gateAdContainer || gateAdContainer.querySelector('iframe')) return;
+  if (MONETAG_DIRECT_LINK.includes('YOUR_MONETAG')) return;
+
+  const iframe = document.createElement('iframe');
+  iframe.src = MONETAG_DIRECT_LINK;
+  iframe.title = 'Sponsored content';
+  iframe.loading = 'eager';
+  iframe.referrerPolicy = 'no-referrer';
+  iframe.style.cssText = 'width:100%;height:220px;border:0;display:block;background:#0d101d;';
+  gateAdContainer.appendChild(iframe);
+}
+
 function resetGate() {
   clearInterval(gateTimer);
   gateTimer = null;
   gate.close();
+  clearGateAd();
   saveBtn.disabled = true;
   fileName = timestampName();
   openDownload.hidden = false;
@@ -166,11 +184,9 @@ function downloadAudio() {
 openDownload.addEventListener('click', () => {
   if (!ADS_ENABLED) return downloadAudio();
   gate.showModal();
-  if (gateTimer) return; // Already counting or unlocked: don't open another ad.
-  // Must run directly inside the click, or the browser blocks the tab.
-  if (!MONETAG_DIRECT_LINK.includes('YOUR_MONETAG')) {
-    window.open(MONETAG_DIRECT_LINK, '_blank', 'noopener,noreferrer');
-  }
+  if (gateTimer) return; // Already counting or unlocked: don't reload the ad.
+  mountGateAd();
+
   const end = Date.now() + COUNTDOWN_SECONDS * 1000;
   const tick = () => {
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
@@ -185,7 +201,7 @@ openDownload.addEventListener('click', () => {
 
 saveBtn.addEventListener('click', () => {
   downloadAudio();
-  gate.close();
+  resetGate();
 });
 $('closeGate').addEventListener('click', () => gate.close());
 

@@ -18,7 +18,7 @@
       --muted: #98a0be;
       --radius: 22px;
     }
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       min-height: 100vh;
@@ -104,15 +104,6 @@
     }
     audio { width: 100%; height: 40px; }
     .footer { margin-top: 1.5rem; text-align: center; font-size: 0.76rem; color: var(--muted); }
-    #gateAdContainer {
-      width: 100%;
-      min-height: 180px;
-      margin-bottom: 0.9rem;
-      border-radius: 12px;
-      overflow: hidden;
-      background: var(--card-inner);
-      border: 1px solid var(--border);
-    }
     @media (max-width: 500px) {
       .lang-grid-top, .lang-grid-bottom { grid-template-columns: repeat(2, 1fr); }
     }
@@ -185,7 +176,7 @@
         <div class="status" id="charCount" style="text-align:right;">0 / 5000</div>
         <div class="toolbar">
           <button type="button" class="tool-btn" id="pasteBtn">Paste</button>
-          <button type="button" class="tool-btn" id="openTxtBtn">Open .txt file</button>
+          <button type="button" class="tool-btn" id="openTxtBtn">Open .txt</button>
           <button type="button" class="tool-btn" id="clearBtn">Clear</button>
           <input id="txtFile" type="file" accept=".txt,text/plain" hidden />
         </div>
@@ -206,21 +197,13 @@
 
   <p class="footer" style="max-width:580px;"><strong>Your privacy.</strong> Speech is generated in your browser, and we don't upload your voice or text. Model files come from third-party hosts. <span id="adNotice">This page also runs third-party advertising scripts, which may collect information such as your IP address and device details under their own privacy policies.</span></p>
 
-  <dialog id="gate" style="margin:auto;width:min(380px,92vw);background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:var(--radius);padding:1.2rem;text-align:center;">
-    <div id="gateAdContainer" aria-label="Advertisement"></div>
-    <p id="count" aria-live="polite"></p>
-    <progress id="bar" max="6" value="0" style="width:100%;margin:0.8rem 0;"></progress>
-    <button id="save" type="button" class="btn-generate" disabled>Download Audio (Output WAV)</button>
-    <button id="closeGate" type="button" class="change-lang-btn" style="margin-top:0.8rem;">Close</button>
-  </dialog>
-
   <footer class="footer">
     © Thriftoryd. Derived from Kyutai Pocket TTS (CC BY 4.0) &amp; community ONNX exports. Don't impersonate others.
   </footer>
 
   <template id="monetagAd">
-    <!-- MONETAG ON-PAGE AD: paste your In-Page Push (or Vignette Banner) tag below this line -->
-    <script>(function(s){s.dataset.zone='12606108',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
+    <!-- MONETAG ON-PAGE AD: paste your In-Page Push tag below this line -->
+
   </template>
 
   <script src="./config.js"></script>

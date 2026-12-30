@@ -1,5 +1,5 @@
 const MAX_CHARS = 5000;
-const MONETAG_DIRECT_LINK = 'https://YOUR_MONETAG_DIRECT_LINK';
+const MONETAG_DIRECT_LINK = 'https://uplcm.com/4/12606110';
 const COUNTDOWN_SECONDS = 6;
 
 const $ = (id) => document.getElementById(id);

@@ -1,15 +1,12 @@
 const MAX_CHARS = 5000;
-const MONETAG_DIRECT_LINK = 'https://uplcm.com/4/12606110';
-const COUNTDOWN_SECONDS = 6;
 
 const $ = (id) => document.getElementById(id);
 const stepLang = $('stepLang'), stepStudio = $('stepStudio'), selectedLangLabel = $('selectedLangLabel');
 const changeLangBtn = $('changeLangBtn'), dropzone = $('dropzone'), refWavEl = $('refWav'), fileMeta = $('fileMeta');
 const consentEl = $('consentCheck'), textEl = $('text'), txtFileEl = $('txtFile'), generateBtn = $('generate');
 const statusEl = $('status'), outputPanel = $('outputPanel'), player = $('player');
-const openDownload = $('openDownload'), gate = $('gate'), gateAdContainer = $('gateAdContainer'), saveBtn = $('save');
+const openDownload = $('openDownload');
 let fileName = '';
-let gateTimer = null;
 const langBtns = document.querySelectorAll('.lang-btn');
 
 if (ADS_ENABLED) {
@@ -22,7 +19,6 @@ if (ADS_ENABLED) {
   });
 } else {
   $('adNotice').hidden = true;
-  openDownload.textContent = 'Download WAV';
 }
 
 const worker = new Worker('./worker.js', { type: 'module' });
@@ -147,63 +143,17 @@ function timestampName() {
   return `thriftoryd-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}-${p(d.getSeconds())}.wav`;
 }
 
-function clearGateAd() {
-  if (gateAdContainer) gateAdContainer.innerHTML = '';
-}
-
-function mountGateAd() {
-  if (!gateAdContainer || gateAdContainer.querySelector('iframe')) return;
-  if (MONETAG_DIRECT_LINK.includes('YOUR_MONETAG')) return;
-
-  const iframe = document.createElement('iframe');
-  iframe.src = MONETAG_DIRECT_LINK;
-  iframe.title = 'Sponsored content';
-  iframe.loading = 'eager';
-  iframe.referrerPolicy = 'no-referrer';
-  iframe.style.cssText = 'width:100%;height:220px;border:0;display:block;background:#0d101d;';
-  gateAdContainer.appendChild(iframe);
-}
-
-function resetGate() {
-  clearInterval(gateTimer);
-  gateTimer = null;
-  gate.close();
-  clearGateAd();
-  saveBtn.disabled = true;
+function showDownload() {
   fileName = timestampName();
   openDownload.hidden = false;
 }
 
-function downloadAudio() {
+openDownload.addEventListener('click', () => {
   const link = document.createElement('a');
   link.href = currentUrl;
   link.download = fileName;
   link.click();
-}
-
-openDownload.addEventListener('click', () => {
-  if (!ADS_ENABLED) return downloadAudio();
-  gate.showModal();
-  if (gateTimer) return; // Already counting or unlocked: don't reload the ad.
-  mountGateAd();
-
-  const end = Date.now() + COUNTDOWN_SECONDS * 1000;
-  const tick = () => {
-    const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-    $('count').textContent = left ? `Your download unlocks in ${left}s` : 'Your download is ready.';
-    $('bar').value = COUNTDOWN_SECONDS - left;
-    saveBtn.disabled = left > 0;
-    if (!left) clearInterval(gateTimer);
-  };
-  gateTimer = setInterval(tick, 250);
-  tick();
 });
-
-saveBtn.addEventListener('click', () => {
-  downloadAudio();
-  resetGate();
-});
-$('closeGate').addEventListener('click', () => gate.close());
 
 worker.onmessage = ({ data }) => {
   if (data.type === 'status') setStatus(data.message);
@@ -219,7 +169,7 @@ worker.onmessage = ({ data }) => {
     outputPanel.classList.add('visible');
     player.play().catch(() => {});
     finish('Done. Play the preview or download your WAV.');
-    resetGate();
+    showDownload();
   } else if (data.type === 'error') {
     finish(data.message);
   }
